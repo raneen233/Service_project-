@@ -9,8 +9,8 @@ import { UpdateSessionDto } from './update-session.dto';
 export class SessionsService {
   constructor(@InjectModel(Session.name) private model: Model<SessionDocument>) {}
 
-  create(dto: CreateSessionDto) {
-    return this.model.create(dto);
+  create(dto: CreateSessionDto, instructorId: string) {
+    return this.model.create({ ...dto, instructorId });
   }
 
   findAll(courseId?: string) {

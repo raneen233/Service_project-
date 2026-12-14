@@ -5,5 +5,4 @@ export class CreateSessionDto {
   @IsString() @IsNotEmpty() title: string;
   @IsDateString() startsAt: string;
   @IsUrl() meetingUrl: string;
-  @IsString() @IsNotEmpty() instructorId: string;
 }

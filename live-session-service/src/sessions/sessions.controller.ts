@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards, UseInterceptors,
+  Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors,
 } from '@nestjs/common';
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './create-session.dto';
@@ -12,13 +12,15 @@ import { LoggingInterceptor } from '../common/logging.interceptor';
 
 @Controller('sessions')
 @UseInterceptors(LoggingInterceptor)
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Post()
-  @Roles('instructor')
-  create(@Body() dto: CreateSessionDto) { return this.sessionsService.create(dto); }
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('instructor', 'admin')
+  create(@Body() dto: CreateSessionDto, @Req() req: any) {
+    return this.sessionsService.create(dto, req.user.userId);
+  }
 
   @Get()
   findAll(@Query('courseId') courseId?: string) { return this.sessionsService.findAll(courseId); }
@@ -27,12 +29,14 @@ export class SessionsController {
   findOne(@Param('id', ParseObjectIdPipe) id: string) { return this.sessionsService.findOne(id); }
 
   @Patch(':id')
-  @Roles('instructor')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('instructor', 'admin')
   update(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: UpdateSessionDto) {
     return this.sessionsService.update(id, dto);
   }
 
   @Delete(':id')
-  @Roles('instructor')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('instructor', 'admin')
   remove(@Param('id', ParseObjectIdPipe) id: string) { return this.sessionsService.remove(id); }
 }
