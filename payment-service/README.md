@@ -52,6 +52,12 @@ See `../enrollment-service/README.md` for the receiving side and the full flow d
 - **Calls the Course service** (`GET /courses/:id` → `price`) when `COURSE_SERVICE_URL` is set. Until then it uses `TEST_COURSE_PRICE`. The route is an assumption to confirm with the Course service owner.
 - **Pushes webhooks to the Enrollment service** (`ENROLLMENT_WEBHOOK_URL`).
 
+## Notes for the API gateway
+
+The gateway should:
+- **Forward** `/payments` and `/payments/*` to `http://localhost:3006`, with the paths unchanged and the `Authorization` header passed through. This service checks the token itself.
+- **Keep `ENROLLMENT_WEBHOOK_URL` pointing directly at the Enrollment service** (port 3005), not at the gateway. A gateway that re-formats the JSON body would break the webhook signature.
+
 ## Run
 
 ```

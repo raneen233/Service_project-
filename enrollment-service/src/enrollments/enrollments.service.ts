@@ -40,7 +40,7 @@ export class EnrollmentsService {
     if (existing?.status === 'active') throw new ConflictException('Already enrolled in this course');
 
     const enrollment = await this.activate(userId, courseId, 'free');
-    await this.notificationClient.notify(userId, 'enrollment.created', `You are now enrolled in course ${courseId}.`);
+    await this.notificationClient.notify(userId, 'Enrollment confirmed', `You are now enrolled in course ${courseId}.`, 'course');
     return enrollment;
   }
 
@@ -50,6 +50,24 @@ export class EnrollmentsService {
 
   findByCourse(courseId: string) {
     return this.enrollments.find({ courseId, status: 'active' }).sort({ createdAt: 1 }).exec();
+  }
+
+  /**
+   * Public numbers: how many students are enrolled per course (most popular first).
+   * Only counts are returned, never who is enrolled.
+   */
+  async stats(courseId?: string) {
+    const rows = await this.enrollments
+      .aggregate<{ _id: string; students: number }>([
+        { $match: { status: 'active', ...(courseId ? { courseId } : {}) } },
+        { $group: { _id: '$courseId', students: { $sum: 1 } } },
+        { $sort: { students: -1, _id: 1 } },
+        { $limit: 50 },
+      ])
+      .exec();
+    const list = rows.map((r) => ({ courseId: r._id, students: r.students }));
+    if (courseId) return list[0] ?? { courseId, students: 0 };
+    return list;
   }
 
   async findOne(id: string, user: { userId: string; role: string }) {
@@ -95,8 +113,9 @@ export class EnrollmentsService {
       this.logger.log(`Student ${event.userId} enrolled in course ${event.courseId} (enrollment ${enrollment.id})`);
       await this.notificationClient.notify(
         event.userId,
-        'enrollment.created',
-        `Payment received. You are now enrolled in course ${event.courseId}.`,
+        'Payment confirmed',
+        `Payment confirmed. You are enrolled in course ${event.courseId}.`,
+        'payment',
       );
       return { received: true, duplicate: false, enrolled: true, enrollmentId: enrollment.id };
     } catch (err) {
