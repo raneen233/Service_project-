@@ -5,6 +5,8 @@ import { JwtService } from '@nestjs/jwt';
 import { Connection } from 'mongoose';
 import { createHmac, randomUUID } from 'crypto';
 import { readFileSync } from 'fs';
+import { createServer, IncomingMessage, Server } from 'http';
+import { AddressInfo } from 'net';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 
@@ -15,6 +17,18 @@ process.env.MONGO_URI = read('MONGO_URI').replace('/enrollment_db?', '/enrollmen
 process.env.TEST_COURSE_PRICE = '499';
 const WEBHOOK_SECRET = read('WEBHOOK_SECRET');
 const JWT_SECRET = read('JWT_SECRET');
+process.env.INTERNAL_KEY = 'test-internal-key';
+
+/** A fake Notification service that records what it receives. */
+const notifications: { headers: IncomingMessage['headers']; body: any }[] = [];
+const notificationServer: Server = createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => (body += c));
+  req.on('end', () => {
+    notifications.push({ headers: req.headers, body: JSON.parse(body) });
+    res.writeHead(201, { 'Content-Type': 'application/json' }).end('{}');
+  });
+});
 
 function signedPost(app: INestApplication, body: object, opts: { secret?: string; timestamp?: number } = {}) {
   const raw = JSON.stringify(body);
@@ -49,6 +63,8 @@ describe('Enrollment service: payment webhook (e2e)', () => {
   const jwt = new JwtService({ secret: JWT_SECRET });
 
   beforeAll(async () => {
+    await new Promise<void>((r) => notificationServer.listen(0, r));
+    process.env.NOTIFICATION_URL = `http://localhost:${(notificationServer.address() as AddressInfo).port}`;
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication({ rawBody: true, logger: false });
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
@@ -65,7 +81,27 @@ describe('Enrollment service: payment webhook (e2e)', () => {
       }
     } finally {
       await app?.close();
+      notificationServer.close();
     }
+  });
+
+  it('after a paid enrollment, notifies the student through the Notification service contract', async () => {
+    const event = paymentEvent();
+    notifications.length = 0;
+    await signedPost(app, event).expect(200);
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].headers['x-internal-key']).toBe('test-internal-key');
+    expect(notifications[0].body).toMatchObject({ userIds: [event.userId], title: 'Payment confirmed', type: 'payment' });
+  });
+
+  it('GET /enrollments/stats counts active students per course (public, no token)', async () => {
+    const courseId = 'stats-course-' + randomUUID();
+    await signedPost(app, paymentEvent({ courseId })).expect(200);
+    await signedPost(app, paymentEvent({ courseId })).expect(200);
+    const one = await request(app.getHttpServer()).get('/enrollments/stats').query({ courseId }).expect(200);
+    expect(one.body).toEqual({ courseId, students: 2 });
+    const all = await request(app.getHttpServer()).get('/enrollments/stats').expect(200);
+    expect(all.body).toEqual(expect.arrayContaining([{ courseId, students: 2 }]));
   });
 
   it('valid signed "payment.succeeded" webhook enrolls the student', async () => {

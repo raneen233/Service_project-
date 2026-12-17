@@ -4,6 +4,7 @@ import {
 import { EnrollmentsService } from './enrollments.service';
 import { CreateEnrollmentDto } from './create-enrollment.dto';
 import { CheckEnrollmentDto } from './check-enrollment.dto';
+import { EnrollmentStatsDto } from './enrollment-stats.dto';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
 import { RolesGuard } from '../common/roles.guard';
 import { Roles } from '../common/roles.decorator';
@@ -36,6 +37,15 @@ export class EnrollmentsController {
   @UseGuards(JwtAuthGuard)
   findMine(@Req() req: any) {
     return this.enrollmentsService.findMine(req.user.userId);
+  }
+
+  /**
+   * Public: students enrolled per course (used by the ISR "Popular courses" page and the
+   * "students enrolled" number on the course page). ?courseId= returns one course.
+   */
+  @Get('stats')
+  stats(@Query() query: EnrollmentStatsDto) {
+    return this.enrollmentsService.stats(query.courseId);
   }
 
   @Get(':id')

@@ -30,6 +30,7 @@ Lessons/Chat/Q&A/...        -> enrollment-service GET /enrollments/check  ->  { 
 | Method & route | Who | Guard | Purpose |
 |---|---|---|---|
 | `GET /enrollments/check?userId=&courseId=` | Teammates' services | none (service-to-service) | `{ enrolled: boolean }` |
+| `GET /enrollments/stats[?courseId=]` | Anyone (frontend) | none (public counts only) | Students per course, most popular first: `[{ courseId, students }]`, or one course `{ courseId, students }` |
 | `POST /enrollments/webhooks/payment` | Payment service | `WebhookSignatureGuard` | Receive payment events |
 | `POST /enrollments` `{ courseId }` | Student | JWT + role `student` | Enroll in a **free** course |
 | `GET /enrollments/me` | Logged-in user | JWT | "My courses" |
@@ -52,7 +53,7 @@ Webhook body (`PaymentWebhookDto`):
 | Module | `EnrollmentsModule`, `AppModule` | Wires Mongo models, JWT, controllers, providers |
 | Controllers | `EnrollmentsController`, `WebhooksController`, `CourseEnrollmentsController` | Routes above |
 | Service | `EnrollmentsService` | Enrollment rules, webhook handling, idempotency |
-| DTOs | `CreateEnrollmentDto`, `CheckEnrollmentDto`, `PaymentWebhookDto` | Validate input with class-validator |
+| DTOs | `CreateEnrollmentDto`, `CheckEnrollmentDto`, `EnrollmentStatsDto`, `PaymentWebhookDto` | Validate input with class-validator |
 | Pipes | global `ValidationPipe`, `ParseObjectIdPipe` | Reject bad bodies, queries and ids with `400` |
 | Guards | `JwtAuthGuard`, `RolesGuard`, `WebhookSignatureGuard` | Login, roles, genuine webhooks |
 | Interceptor | `LoggingInterceptor` | Logs each request and its duration |
@@ -61,10 +62,16 @@ Webhook body (`PaymentWebhookDto`):
 
 - **Called by:** lesson-service, chat-service, live-session-service, qa-service, through `GET /enrollments/check`. To turn it on, uncomment `ENROLLMENT_SERVICE_URL=http://localhost:3005` in their `.env`.
 - **Calls:**
-  - **Course** service, for the price (`GET /courses/:id`), when `COURSE_SERVICE_URL` is set. Until then `TEST_COURSE_PRICE` is used.
-  - **Notification** service (`POST /notifications`), when `NOTIFICATION_SERVICE_URL` is set. Until then the notification is only logged.
+  - **Course** service, for the price (`GET /courses/:id`), when `COURSE_SERVICE_URL` is set. Until then `TEST_COURSE_PRICE` is used. This route is an assumption to confirm with the Course service owner.
+  - **Notification** service (port 3008), after every enrollment. It sends `POST {NOTIFICATION_URL}/notifications` with header `x-internal-key: INTERNAL_KEY` and body `{ userIds: [userId], title, message, type: "payment" | "course" }`, which is the Notification service's real contract. If that service is down, the enrollment still succeeds and the failure is only logged. `INTERNAL_KEY` must be the team's shared key.
+- **Used by the frontend** `frontend/enrollment-payment`: checkout (CSR), "My enrollments" (SSR) and the ISR course catalog (`/enrollments/stats`).
 
-  Both routes are assumptions to confirm with their owners.
+## Notes for the API gateway
+
+The frontend reaches this service through the team's HTTP gateway. The gateway should:
+- **Forward** `/enrollments` and `/enrollments/*` (except the two routes below) and `/courses/:courseId/enrollments` to `http://localhost:3005`, including the public `GET /enrollments/stats` used by the frontend. Keep the paths unchanged and pass the `Authorization` header through. This service checks the token itself.
+- **Not expose** `GET /enrollments/check` or `POST /enrollments/webhooks/*`. They are only for other services, which call port 3005 directly. Through the gateway, anyone could look up who is enrolled where.
+- **Not carry the webhook.** Payment sends it straight to `http://localhost:3005/enrollments/webhooks/payment`. If a gateway re-formatted the JSON body, its bytes would change and the HMAC signature check would reject it (`401`).
 
 ## Run
 
@@ -77,14 +84,17 @@ npm run start:dev
 - `PORT`, `MONGO_URI`, `JWT_SECRET`: same secret as the other services
 - `WEBHOOK_SECRET`: must equal the one in payment-service
 - `TEST_COURSE_PRICE`
-- optional: `COURSE_SERVICE_URL`, `NOTIFICATION_SERVICE_URL`
+- `NOTIFICATION_URL` (`http://localhost:3008`) and `INTERNAL_KEY` (the team's shared service key)
+- optional: `COURSE_SERVICE_URL`
 
 **Test login token:** no Users & Auth service exists yet, so run `node scripts/make-token.mjs student` (or `instructor`). It prints a JWT signed with the shared `JWT_SECRET`.
 
 ## Tests and demo
 
-- `npm run test:e2e` runs 10 tests on the webhook and the API, using the test database `enrollment_test_db`:
+- `npm run test:e2e` runs 12 tests on the webhook and the API, using the test database `enrollment_test_db`:
   - valid webhook enrolls the student
+  - the student is notified using the Notification service's contract (checked against a stand-in server)
+  - `/enrollments/stats` counts students per course
   - duplicate event is ignored
   - wrong signature, missing headers or an old timestamp gets `401`
   - `payment.failed` doesn't enroll
