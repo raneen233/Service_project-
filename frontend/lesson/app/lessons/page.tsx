@@ -12,8 +12,8 @@ export default async function Lessons({
   searchParams: Promise<{ courseId?: string }>;
 }) {
   const { courseId = "c1" } = await searchParams;
-  const token = (await cookies()).get("token")?.value;
-  if (!token) return <TokenForm />;
+  const raw = (await cookies()).get("lp_token")?.value;
+  const token = raw ? decodeURIComponent(raw) : undefined;  if (!token) return <TokenForm />;
 
   let lessons: Lesson[] = [];
   try {

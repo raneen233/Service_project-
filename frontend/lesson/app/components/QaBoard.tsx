@@ -9,8 +9,8 @@ const QA = process.env.NEXT_PUBLIC_QA_URL ?? "http://localhost:3004";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function api(path: string, init: RequestInit = {}) {
-  const m = document.cookie.match(/(?:^|; )token=([^;]*)/);
-  const token = m ? m[1] : "";
+    const m = document.cookie.match(/(?:^|; )lp_token=([^;]*)/);
+  const token = m ? decodeURIComponent(m[1]) : "";
   return fetch(`${QA}${path}`, {
     ...init,
     headers: {

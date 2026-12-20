@@ -1,0 +1,39 @@
+import { notFound } from 'next/navigation';
+import AssignmentWork from '@/components/AssignmentWork';
+import { serverFetch } from '@/lib/server';
+
+// SSR: rendered on the server for EVERY request (never cached), so the deadline and the
+// Open / Closed status are always fresh.
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const a = await serverFetch('assignment', `/assignments/${params.id}`, 'no-store');
+  return { title: a ? `${a.title} · Assignment` : 'Assignment' };
+}
+
+export default async function Page({ params }: { params: { id: string } }) {
+  const a = await serverFetch('assignment', `/assignments/${params.id}`, 'no-store');
+  if (!a) notFound();
+  const closed = new Date() > new Date(a.dueDate);
+
+  return (
+    <>
+      <span className="pill lav">Course {a.courseId}</span>
+      <h1 style={{ margin: '12px 0 24px' }}>{a.title}</h1>
+
+      <div className="grid2">
+        <div className="stack">
+          {a.description && <div className="card"><h3>Description</h3><p>{a.description}</p></div>}
+          <AssignmentWork a={a} />
+        </div>
+
+        <aside className="card">
+          <h3>Details</h3>
+          <div className="kv"><span className="muted">Due</span><b>{new Date(a.dueDate).toISOString().replace('T', ' ').slice(0, 16)} UTC</b></div>
+          <div className="kv"><span className="muted">Max score</span><b>{a.maxScore}</b></div>
+          <div className="kv"><span className="muted">Status</span><span className={`pill ${closed ? 'red' : 'green'}`}>{closed ? 'Closed' : 'Open'}</span></div>
+        </aside>
+      </div>
+    </>
+  );
+}

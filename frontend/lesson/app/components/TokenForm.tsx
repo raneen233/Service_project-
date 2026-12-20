@@ -9,8 +9,7 @@ export default function TokenForm({ message }: { message?: string }) {
 
   function save(e: React.FormEvent) {
     e.preventDefault();
-    document.cookie = `token=${token.trim()}; path=/; max-age=3600; SameSite=Lax`;
-    router.refresh();
+    document.cookie = `lp_token=${encodeURIComponent(token.trim())}; path=/; max-age=86400; SameSite=Lax`;    router.refresh();
   }
 
   return (

@@ -9,8 +9,8 @@ type Lesson = { _id: string; courseId: string; title: string; content: string; v
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const token = (await cookies()).get("token")?.value;
-  if (!token) return <TokenForm />;
+  const raw = (await cookies()).get("lp_token")?.value;
+  const token = raw ? decodeURIComponent(raw) : undefined;  if (!token) return <TokenForm />;
 
   let res: Response;
   try {
