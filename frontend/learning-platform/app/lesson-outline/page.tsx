@@ -1,4 +1,4 @@
-import { RenderBadge } from "@/components/RenderBadge";
+import  RenderBadge  from "@/components/RenderBadge";
 import { getCourses } from "@/lib/api";
 import { LESSON_URL } from "@/lib/config";
 
