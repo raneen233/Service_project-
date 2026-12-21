@@ -11,9 +11,17 @@ export type SseMessage = { type: string; id?: string; data: unknown };
  */
 @Injectable()
 export class NotificationStreamService {
+  private static readonly REMEMBERED = 1000;
   private readonly bus = new Subject<StreamEvent>();
+  private readonly pushed = new Set<string>();
 
+  /** A notification can arrive twice (saved by this copy and seen by the watcher): push it once. */
   publish(event: StreamEvent) {
+    if (event.type === 'notification' && event.id) {
+      if (this.pushed.has(event.id)) return;
+      this.pushed.add(event.id);
+      if (this.pushed.size > NotificationStreamService.REMEMBERED) this.pushed.delete(this.pushed.values().next().value!);
+    }
     this.bus.next(event);
   }
 
