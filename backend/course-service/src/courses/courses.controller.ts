@@ -1,14 +1,14 @@
 import {
   Body, Controller, Get, Param, Patch, Post, Req, UseGuards, UseInterceptors,
 } from '@nestjs/common';
-import { CoursesService } from './courses.service';
-import { CreateCourseDto } from './create-course.dto';
-import { UpdateCourseDto } from './update-course.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { CoursesService } from './courses.service.js';
+import { CreateCourseDto } from './create-course.dto.js';
+import { UpdateCourseDto } from './update-course.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { Roles } from '../common/roles.decorator.js';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('courses')
 @UseInterceptors(LoggingInterceptor)

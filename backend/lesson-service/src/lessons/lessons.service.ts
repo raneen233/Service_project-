@@ -1,11 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Lesson, LessonDocument } from './lesson.schema';
-import { CreateLessonDto } from './create-lesson.dto';
-import { UpdateLessonDto } from './update-lesson.dto';
-import { EnrollmentClient } from './enrollment.client';
-import { ProgressClient } from './progress.client';
+import { Lesson, LessonDocument } from './lesson.schema.js';
+import { CreateLessonDto } from './create-lesson.dto.js';
+import { UpdateLessonDto } from './update-lesson.dto.js';
+import { EnrollmentClient } from './enrollment.client.js';
+import { ProgressClient } from './progress.client.js';
 
 @Injectable()
 export class LessonsService {

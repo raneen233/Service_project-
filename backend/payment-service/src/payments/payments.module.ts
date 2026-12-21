@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Payment, PaymentSchema } from './payment.schema';
-import { PaymentsController } from './payments.controller';
-import { PaymentsService } from './payments.service';
-import { CourseClient } from './course.client';
-import { WebhookSender } from './webhook.sender';
+import { Payment, PaymentSchema } from './payment.schema.js';
+import { PaymentsController } from './payments.controller.js';
+import { PaymentsService } from './payments.service.js';
+import { CourseClient } from './course.client.js';
+import { WebhookSender } from './webhook.sender.js';
 
 @Module({
   imports: [

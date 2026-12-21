@@ -1,9 +1,9 @@
 import { Controller, ForbiddenException, Get, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ChatAccessService } from './chat-access.service';
-import { MessagesService } from './messages.service';
-import { GetMessagesDto } from './get-messages.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { ChatAccessService } from './chat-access.service.js';
+import { MessagesService } from './messages.service.js';
+import { GetMessagesDto } from './get-messages.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('messages')
 @UseInterceptors(LoggingInterceptor)

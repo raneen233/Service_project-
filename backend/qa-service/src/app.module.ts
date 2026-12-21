@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { QaModule } from './qa/qa.module';
+import { QaModule } from './qa/qa.module.js';
 
 @Module({
   imports: [

@@ -1,15 +1,15 @@
 import {
   Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards, UseInterceptors,
 } from '@nestjs/common';
-import { EnrollmentsService } from './enrollments.service';
-import { CreateEnrollmentDto } from './create-enrollment.dto';
-import { CheckEnrollmentDto } from './check-enrollment.dto';
-import { EnrollmentStatsDto } from './enrollment-stats.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { EnrollmentsService } from './enrollments.service.js';
+import { CreateEnrollmentDto } from './create-enrollment.dto.js';
+import { CheckEnrollmentDto } from './check-enrollment.dto.js';
+import { EnrollmentStatsDto } from './enrollment-stats.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { Roles } from '../common/roles.decorator.js';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('enrollments')
 @UseInterceptors(LoggingInterceptor)

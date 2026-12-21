@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EnrollmentClient } from './enrollment.client';
+import { EnrollmentClient } from './enrollment.client.js';
 
 export type ChatUser = { userId: string; role?: string };
 

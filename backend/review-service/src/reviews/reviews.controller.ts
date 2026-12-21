@@ -1,16 +1,16 @@
 import {
   Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors,
 } from '@nestjs/common';
-import { ReviewsService } from './reviews.service';
-import { CreateReviewDto } from './create-review.dto';
-import { UpdateReviewDto } from './update-review.dto';
-import { CourseQueryDto } from './course-query.dto';
-import { UpdatesQueryDto } from './updates-query.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { ReviewsService } from './reviews.service.js';
+import { CreateReviewDto } from './create-review.dto.js';
+import { UpdateReviewDto } from './update-review.dto.js';
+import { CourseQueryDto } from './course-query.dto.js';
+import { UpdatesQueryDto } from './updates-query.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { Roles } from '../common/roles.decorator.js';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('reviews')
 @UseInterceptors(LoggingInterceptor)

@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Session, SessionDocument } from './session.schema';
-import { CreateSessionDto } from './create-session.dto';
-import { UpdateSessionDto } from './update-session.dto';
-import { EnrollmentClient } from './enrollment.client';
+import { Session, SessionDocument } from './session.schema.js';
+import { CreateSessionDto } from './create-session.dto.js';
+import { UpdateSessionDto } from './update-session.dto.js';
+import { EnrollmentClient } from './enrollment.client.js';
 
 export type Viewer = { userId: string; role: string } | undefined;
 

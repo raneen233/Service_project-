@@ -2,11 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { EventEmitter } from 'events';
 import { Model } from 'mongoose';
-import { Question, QuestionDocument } from './question.schema';
-import { Answer, AnswerDocument } from './answer.schema';
-import { CreateQuestionDto } from './create-question.dto';
-import { CreateAnswerDto } from './create-answer.dto';
-import { LessonAccessClient } from './lesson-access.client';
+import { Question, QuestionDocument } from './question.schema.js';
+import { Answer, AnswerDocument } from './answer.schema.js';
+import { CreateQuestionDto } from './create-question.dto.js';
+import { CreateAnswerDto } from './create-answer.dto.js';
+import { LessonAccessClient } from './lesson-access.client.js';
 
 @Injectable()
 export class QaService {

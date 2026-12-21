@@ -2,15 +2,15 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Enrollment, EnrollmentSchema } from './enrollment.schema';
-import { ProcessedEvent, ProcessedEventSchema } from './processed-event.schema';
-import { EnrollmentsController } from './enrollments.controller';
-import { CourseEnrollmentsController } from './course-enrollments.controller';
-import { WebhooksController } from './webhooks.controller';
-import { EnrollmentsService } from './enrollments.service';
-import { CourseClient } from './course.client';
-import { NotificationClient } from './notification.client';
-import { WebhookSignatureGuard } from '../common/webhook-signature.guard';
+import { Enrollment, EnrollmentSchema } from './enrollment.schema.js';
+import { ProcessedEvent, ProcessedEventSchema } from './processed-event.schema.js';
+import { EnrollmentsController } from './enrollments.controller.js';
+import { CourseEnrollmentsController } from './course-enrollments.controller.js';
+import { WebhooksController } from './webhooks.controller.js';
+import { EnrollmentsService } from './enrollments.service.js';
+import { CourseClient } from './course.client.js';
+import { NotificationClient } from './notification.client.js';
+import { WebhookSignatureGuard } from '../common/webhook-signature.guard.js';
 
 @Module({
   imports: [

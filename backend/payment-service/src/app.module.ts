@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { PaymentsModule } from './payments/payments.module';
+import { PaymentsModule } from './payments/payments.module.js';
 
 @Module({
   imports: [
