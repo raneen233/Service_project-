@@ -6,6 +6,7 @@ import { Lesson, LessonSchema } from './lesson.schema';
 import { LessonsController } from './lessons.controller';
 import { LessonsService } from './lessons.service';
 import { EnrollmentClient } from './enrollment.client';
+import { ProgressClient } from './progress.client';
 
 @Module({
   imports: [
@@ -16,6 +17,6 @@ import { EnrollmentClient } from './enrollment.client';
     }),
   ],
   controllers: [LessonsController],
-  providers: [LessonsService, EnrollmentClient],
+  providers: [LessonsService, EnrollmentClient, ProgressClient],
 })
 export class LessonsModule {}

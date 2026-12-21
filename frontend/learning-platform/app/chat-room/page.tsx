@@ -5,7 +5,8 @@ import Link from "next/link";
 import { io, Socket } from "socket.io-client";
 import { getToken } from "@/lib/client-auth";
 import { useCourses } from "@/lib/course-lookup";
-import { DIRECT_CHAT_URL, GATEWAY_ROOT, PUBLIC_API_URL } from "@/lib/config";
+import { DIRECT_CHAT_URL, GATEWAY_ROOT, PUBLIC_API_URL, PUBLIC_ENROLLMENT_URL } from "@/lib/config";
+import { decodeToken } from "@/lib/token";
 
 type Msg = { _id: string; courseId: string; userId: string; text: string; createdAt: string };
 type Status = "idle" | "connecting" | "connected";
@@ -27,7 +28,13 @@ export default function ChatRoom() {
   const [token, setToken] = useState("");
   const [courseId, setCourseId] = useState("");
   const courses = useCourses();
-  const courseList = Object.values(courses);
+  // rooms this user may open (asked to the Enrollment service): "all" for instructors/admins,
+  // enrolled course ids for students, null while loading
+  const [allowed, setAllowed] = useState<string[] | "all" | null>(null);
+  const canJoin = (id: string) => allowed === "all" || (Array.isArray(allowed) && allowed.includes(id));
+  // every course is listed; rooms of courses the student is not enrolled in are shown locked
+  const allCourses = Object.values(courses);
+  const courseList = allCourses.filter((c) => canJoin(c._id));
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -47,6 +54,33 @@ export default function ChatRoom() {
   }, []);
 
   useEffect(() => {
+    if (!token) return;
+    let alive = true;
+    (async () => {
+      const role = decodeToken(token)?.role;
+      if (role === "instructor" || role === "admin") {
+        if (alive) setAllowed("all");
+        return;
+      }
+      try {
+        const res = await fetch(`${PUBLIC_ENROLLMENT_URL}/enrollments/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error();
+        const mine: { courseId: string; status: string }[] = await res.json();
+        if (alive) setAllowed(mine.filter((e) => e.status === "active").map((e) => e.courseId));
+      } catch {
+        if (alive) { setAllowed([]); setError("Could not load your courses. Is the enrollment service running?"); }
+      }
+    })();
+    return () => { alive = false; };
+  }, [token]);
+
+  useEffect(() => {
+    // "Open chat room" on a session page opens that course's room (?course=<id>)
+    const wanted = new URLSearchParams(window.location.search).get("course");
+    if (!courseId && wanted && courseList.some((c) => c._id === wanted)) return setCourseId(wanted);
     if (!courseId && courseList.length > 0) setCourseId(courseList[0]._id);
   }, [courseId, courseList]);
 
@@ -69,6 +103,7 @@ export default function ChatRoom() {
       );
       if (!res.ok) {
         setStatus("idle");
+        if (res.status === 403) return setError("Only students enrolled in this course can open its chat.");
         return setError(`Could not load history (status ${res.status}).`);
       }
       const history: Msg[] = await res.json();
@@ -138,10 +173,22 @@ export default function ChatRoom() {
             onChange={(e) => setCourseId(e.target.value)}
             className="mt-1 h-12 w-full rounded-xl border border-[#8A8576] bg-white px-4"
           >
-            {courseList.map((c) => (
-              <option key={c._id} value={c._id}>{c.title}</option>
+            {allCourses.map((c) => (
+              <option key={c._id} value={c._id} disabled={!canJoin(c._id)}>
+                {canJoin(c._id) ? c.title : `🔒 ${c.title} (not enrolled)`}
+              </option>
             ))}
           </select>
+          <p className="mt-2 text-xs text-muted">
+            Only rooms of courses you are enrolled in are open. Checked with the Enrollment service.
+          </p>
+
+          {token && Array.isArray(allowed) && allowed.length === 0 && (
+            <p className="mt-4 text-sm text-muted">
+              You are not enrolled in any course yet.{" "}
+              <Link href="/popular-courses" className="font-semibold text-teal">Browse courses</Link> to join a course room.
+            </p>
+          )}
 
           {!token && (
             <p className="mt-4 text-sm text-muted">

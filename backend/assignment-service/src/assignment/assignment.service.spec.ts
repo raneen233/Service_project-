@@ -29,7 +29,7 @@ function setup(assignment: any = makeAssignment()) {
     find: jest.fn(),
     deleteMany: jest.fn(),
   };
-  return { service: new AssignmentService(assignmentModel, submissionModel), assignmentModel, submissionModel };
+  return { service: new AssignmentService(assignmentModel, submissionModel, { assertCourseExists: jest.fn(), assertEnrolled: jest.fn() } as any), assignmentModel, submissionModel };
 }
 
 describe('AssignmentService', () => {

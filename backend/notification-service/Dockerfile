@@ -5,5 +5,5 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 USER node
-EXPOSE 3008
+EXPOSE 3012
 CMD ["node", "dist/main"]

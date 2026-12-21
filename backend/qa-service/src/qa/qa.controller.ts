@@ -19,7 +19,7 @@ export class QaController {
 
   @Post()
   createQuestion(@Body() dto: CreateQuestionDto, @Req() req: any) {
-    return this.qaService.createQuestion(dto, req.user.userId);
+    return this.qaService.createQuestion(dto, req.user.userId, req.headers.authorization);
   }
 
   @Get()
@@ -44,7 +44,7 @@ export class QaController {
     @Body() dto: CreateAnswerDto,
     @Req() req: any,
   ) {
-    return this.qaService.createAnswer(id, dto, req.user.userId);
+    return this.qaService.createAnswer(id, dto, req.user.userId, req.headers.authorization);
   }
 
   @Get(':id/answers')

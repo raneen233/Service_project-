@@ -6,12 +6,18 @@ import RenderBadge from "@/components/RenderBadge";
 import StatusPill from "@/components/StatusPill";
 import { ENROLLMENT_URL, PAYMENT_URL } from "@/lib/config";
 import { courseFrom, getCourseMap } from "@/lib/api";
-import { formatMoney } from "@/lib/courses";
+import { formatMoney, placeholderCourse, type Course } from "@/lib/courses";
 import { getServerToken } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
 
-type Enrollment = { _id: string; courseId: string; status: string; source: string; paymentId?: string; createdAt: string };
+// "course" is added by the Enrollment service, which asks the Course service for each course
+type EnrollmentCourse = { title: string; category: string; price: number; color?: string } | null;
+type Enrollment = { _id: string; courseId: string; status: string; source: string; paymentId?: string; createdAt: string; course?: EnrollmentCourse };
+
+/** Turns the course details that came with the enrollment into the shape CourseArt expects. */
+const fromEnrollment = (e: Enrollment): Course | null =>
+  e.course ? { ...placeholderCourse(e.courseId), ...e.course, color: (e.course.color ?? "teal") as Course["color"], category: e.course.category as Course["category"] } : null;
 type Payment = { _id: string; courseId: string; amount: number; currency: string; status: string; createdAt: string };
 
 async function get<T>(url: string, token: string): Promise<T> {
@@ -67,6 +73,7 @@ export default async function MyEnrollments() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
         <section className="rounded-3xl border border-line bg-white p-6">
           <h2 className="font-heading text-2xl font-bold">Your courses</h2>
+          <p className="mt-1 text-sm text-muted">Course names and prices come from the Enrollment service, which asks the Course service.</p>
           {active.length === 0 ? (
             <p className="mt-4 text-muted">
               You are not enrolled in any course yet.{" "}
@@ -75,16 +82,19 @@ export default async function MyEnrollments() {
           ) : (
             <ul className="mt-4 divide-y divide-line">
               {active.map((e) => {
-                const c = courseFrom(courses, e.courseId);
+                const c = fromEnrollment(e) ?? courseFrom(courses, e.courseId);
                 return (
                   <li key={e._id} className="flex items-center gap-4 py-4">
                     <CourseArt course={c} className="h-14 w-14 flex-none rounded-xl" />
                     <div className="flex-1">
                       <p className="font-heading font-bold">{c.title}</p>
                       <p className="text-sm text-muted">
-                        Enrolled {date(e.createdAt)} · {e.source === "paid" ? "paid" : "free course"}
+                        {c.category} · {e.course ? formatMoney(e.course.price) : "price unavailable"} · Enrolled {date(e.createdAt)} · {e.source === "paid" ? "paid" : "free course"}
                       </p>
                     </div>
+                    <Link href={`/lessons?courseId=${e.courseId}`} className="text-sm font-semibold text-teal hover:text-teal-dark">
+                      Go to lessons
+                    </Link>
                     {e.paymentId && (
                       <Link href={`/payments/${e.paymentId}`} className="text-sm font-semibold text-teal hover:text-teal-dark">
                         Receipt

@@ -1,7 +1,7 @@
 # Progress Service (Member 6)
 
 Tracks completed lessons and quiz/assignment scores per student and course, and builds the leaderboard.
-Port **3007**, database **`progress_db`**.
+Port **3011**, database **`progress_db`**.
 
 ## API
 | Method | Path | Role | Purpose / example |

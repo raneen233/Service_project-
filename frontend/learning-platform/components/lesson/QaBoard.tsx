@@ -104,6 +104,7 @@ export default function QaBoard({ lessonId }: { lessonId: string }) {
     if (!t) return;
     setError("");
     const r = await api("/questions", { method: "POST", body: JSON.stringify({ lessonId, text: t }) });
+    if (r.status === 403) return setError("Only students enrolled in this course can ask questions.");
     if (!r.ok) return setError(`Could not post the question (status ${r.status}).`);
     const q: Question = await r.json();
     setQuestions((prev) => [q, ...prev]);
@@ -116,6 +117,7 @@ export default function QaBoard({ lessonId }: { lessonId: string }) {
     if (!t || !open) return;
     setError("");
     const r = await api(`/questions/${open._id}/answers`, { method: "POST", body: JSON.stringify({ text: t }) });
+    if (r.status === 403) return setError("Only students enrolled in this course can answer.");
     if (!r.ok) return setError(`Could not post the answer (status ${r.status}).`);
     setReply("");
     // no need to add it by hand: the waiting request brings it back

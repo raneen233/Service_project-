@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 /**
- * Asks the Notification service (teammate's service, port 3008) to notify a user.
+ * Asks the Notification service (teammate's service, port 3012) to notify a user.
  * Its contract (notification-service/src/notifications):
  *   POST {NOTIFICATION_URL}/notifications
  *   header x-internal-key: INTERNAL_KEY      (service-to-service key shared by the team)

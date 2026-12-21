@@ -1,4 +1,5 @@
-import { Controller, Get, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, ForbiddenException, Get, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ChatAccessService } from './chat-access.service';
 import { MessagesService } from './messages.service';
 import { GetMessagesDto } from './get-messages.dto';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
@@ -8,10 +9,17 @@ import { LoggingInterceptor } from '../common/logging.interceptor';
 @UseInterceptors(LoggingInterceptor)
 @UseGuards(JwtAuthGuard)
 export class MessagesController {
-  constructor(private readonly messagesService: MessagesService) {}
+  constructor(
+    private readonly messagesService: MessagesService,
+    private readonly access: ChatAccessService,
+  ) {}
 
   @Get()
-  findByCourse(@Query() query: GetMessagesDto) {
+  async findByCourse(@Query() query: GetMessagesDto, @Req() req: { user?: { userId: string; role?: string } }) {
+    // the history is protected by the same rule as the live room
+    if (!(await this.access.canAccess(req.user, query.courseId))) {
+      throw new ForbiddenException('Not enrolled in this course');
+    }
     return this.messagesService.findByCourse(query.courseId, query.limit);
   }
 }

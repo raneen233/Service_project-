@@ -5,6 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Session, SessionSchema } from './session.schema';
 import { SessionsController } from './sessions.controller';
 import { SessionsService } from './sessions.service';
+import { EnrollmentClient } from './enrollment.client';
 
 @Module({
   imports: [
@@ -15,6 +16,6 @@ import { SessionsService } from './sessions.service';
     }),
   ],
   controllers: [SessionsController],
-  providers: [SessionsService],
+  providers: [SessionsService, EnrollmentClient],
 })
 export class SessionsModule {}

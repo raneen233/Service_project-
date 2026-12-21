@@ -5,16 +5,20 @@ import { Lesson, LessonDocument } from './lesson.schema';
 import { CreateLessonDto } from './create-lesson.dto';
 import { UpdateLessonDto } from './update-lesson.dto';
 import { EnrollmentClient } from './enrollment.client';
+import { ProgressClient } from './progress.client';
 
 @Injectable()
 export class LessonsService {
   constructor(
     @InjectModel(Lesson.name) private model: Model<LessonDocument>,
     private readonly enrollmentClient: EnrollmentClient,
+    private readonly progressClient: ProgressClient,
   ) {}
 
-  create(dto: CreateLessonDto) {
-    return this.model.create(dto);
+  async create(dto: CreateLessonDto) {
+    const lesson = await this.model.create(dto);
+    await this.progressClient.syncCourse(lesson.courseId); // Progress learns the new lesson count
+    return lesson;
   }
 
   // list shows titles only; the content is protected
@@ -33,14 +37,19 @@ export class LessonsService {
   }
 
   async update(id: string, dto: UpdateLessonDto) {
+    const before = await this.model.findById(id).select('courseId').exec();
     const lesson = await this.model.findByIdAndUpdate(id, dto, { new: true }).exec();
     if (!lesson) throw new NotFoundException('Lesson not found');
+    // If the lesson moved to another course, both courses' lists change
+    if (before && before.courseId !== lesson.courseId) await this.progressClient.syncCourse(before.courseId);
+    await this.progressClient.syncCourse(lesson.courseId);
     return lesson;
   }
 
   async remove(id: string) {
     const lesson = await this.model.findByIdAndDelete(id).exec();
     if (!lesson) throw new NotFoundException('Lesson not found');
+    await this.progressClient.syncCourse(lesson.courseId);
     return { deleted: true };
   }
 }

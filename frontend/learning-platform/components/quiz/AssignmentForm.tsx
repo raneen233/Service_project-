@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api } from '@/lib/quiz/api';
 import { useAuth } from '@/lib/quiz/auth';
 
-export default function AssignmentForm({ onCreated }: { onCreated: () => void }) {
+export default function AssignmentForm({ onCreated, titles }: { onCreated: () => void; titles: Record<string, string> }) {
   const { user } = useAuth();
   const blank = { courseId: '', title: '', description: '', dueDate: '', maxScore: 100 };
   const [form, setForm] = useState(blank);
@@ -25,7 +25,10 @@ export default function AssignmentForm({ onCreated }: { onCreated: () => void })
     <form className="card" onSubmit={submit} style={{ marginBottom: 24 }}>
       <h3>New assignment</h3>
       <div className="row">
-        <input placeholder="Course ID" value={form.courseId} onChange={(e) => set('courseId', e.target.value)} required />
+        <select value={form.courseId} onChange={(e) => set('courseId', e.target.value)} required>
+          <option value="">Choose a course</option>
+          {Object.entries(titles).map(([id, t]) => <option key={id} value={id}>{t}</option>)}
+        </select>
         <input placeholder="Title" value={form.title} onChange={(e) => set('title', e.target.value)} required />
       </div>
       <textarea placeholder="Description" value={form.description} onChange={(e) => set('description', e.target.value)} />

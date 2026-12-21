@@ -5,6 +5,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { AuthUser } from '../common/auth';
+import { CourseAccessClient } from './course-access.client';
 import {
   CreateAssignmentDto, GradeSubmissionDto, SubmitAssignmentDto, UpdateAssignmentDto,
 } from './dto/assignment.dto';
@@ -18,14 +19,17 @@ export class AssignmentService {
   constructor(
     @InjectModel(Assignment.name) private assignmentModel: Model<AssignmentDocument>,
     @InjectModel(Submission.name) private submissionModel: Model<SubmissionDocument>,
+    private readonly courses: CourseAccessClient,
   ) {}
 
   // ---------- instructor: assignments ----------
   async create(dto: CreateAssignmentDto, user: AuthUser) {
+    await this.courses.assertCourseExists(dto.courseId);
     return this.assignmentModel.create({ ...dto, createdBy: user.id });
   }
 
   async update(id: string, dto: UpdateAssignmentDto) {
+    if (dto.courseId) await this.courses.assertCourseExists(dto.courseId);
     const a = await this.assignmentModel.findByIdAndUpdate(id, dto, { new: true });
     if (!a) throw new NotFoundException('Assignment not found');
     return a;
@@ -39,9 +43,12 @@ export class AssignmentService {
   }
 
   // ---------- everyone ----------
-  findAll(courseId?: string, page = 1, limit = 20) {
+  // courseIds: comma-separated list, used by the website to show only the courses a student is enrolled in
+  findAll(courseId?: string, page = 1, limit = 20, courseIds?: string) {
+    const filterBy = courseId ? { courseId }
+      : courseIds !== undefined ? { courseId: { $in: courseIds.split(',').filter(Boolean) } } : {};
     return this.assignmentModel
-      .find(courseId ? { courseId } : {})
+      .find(filterBy)
       .sort({ dueDate: 1, _id: 1 })
       .skip((page - 1) * limit)
       .limit(limit);
@@ -54,6 +61,8 @@ export class AssignmentService {
   // ---------- student ----------
   async submit(id: string, dto: SubmitAssignmentDto, user: AuthUser) {
     const assignment = await this.getOrFail(id);
+    // only students enrolled in the assignment's course may submit
+    await this.courses.assertEnrolled(user.id, assignment.courseId);
     // the deadline is checked with the SERVER clock, not the student's device
     if (new Date() > assignment.dueDate) throw new BadRequestException('The deadline has passed');
 

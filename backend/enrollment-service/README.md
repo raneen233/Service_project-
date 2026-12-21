@@ -63,7 +63,7 @@ Webhook body (`PaymentWebhookDto`):
 - **Called by:** lesson-service, chat-service, live-session-service, qa-service, through `GET /enrollments/check`. To turn it on, uncomment `ENROLLMENT_SERVICE_URL=http://localhost:3005` in their `.env`.
 - **Calls:**
   - **Course** service, for the price (`GET /courses/:id`), when `COURSE_SERVICE_URL` is set. Until then `TEST_COURSE_PRICE` is used. This route is an assumption to confirm with the Course service owner.
-  - **Notification** service (port 3008), after every enrollment. It sends `POST {NOTIFICATION_URL}/notifications` with header `x-internal-key: INTERNAL_KEY` and body `{ userIds: [userId], title, message, type: "payment" | "course" }`, which is the Notification service's real contract. If that service is down, the enrollment still succeeds and the failure is only logged. `INTERNAL_KEY` must be the team's shared key.
+  - **Notification** service (port 3012), after every enrollment. It sends `POST {NOTIFICATION_URL}/notifications` with header `x-internal-key: INTERNAL_KEY` and body `{ userIds: [userId], title, message, type: "payment" | "course" }`, which is the Notification service's real contract. If that service is down, the enrollment still succeeds and the failure is only logged. `INTERNAL_KEY` must be the team's shared key.
 - **Used by the frontend** `frontend/enrollment-payment`: checkout (CSR), "My enrollments" (SSR) and the ISR course catalog (`/enrollments/stats`).
 
 ## Notes for the API gateway
@@ -84,7 +84,7 @@ npm run start:dev
 - `PORT`, `MONGO_URI`, `JWT_SECRET`: same secret as the other services
 - `WEBHOOK_SECRET`: must equal the one in payment-service
 - `TEST_COURSE_PRICE`
-- `NOTIFICATION_URL` (`http://localhost:3008`) and `INTERNAL_KEY` (the team's shared service key)
+- `NOTIFICATION_URL` (`http://localhost:3012`) and `INTERNAL_KEY` (the team's shared service key)
 - optional: `COURSE_SERVICE_URL`
 
 **Test login token:** no Users & Auth service exists yet, so run `node scripts/make-token.mjs student` (or `instructor`). It prints a JWT signed with the shared `JWT_SECRET`.

@@ -7,6 +7,7 @@ import { MessagesController } from './messages.controller';
 import { MessagesService } from './messages.service';
 import { ChatGateway } from './chat.gateway';
 import { EnrollmentClient } from './enrollment.client';
+import { ChatAccessService } from './chat-access.service';
 
 @Module({
   imports: [
@@ -17,6 +18,6 @@ import { EnrollmentClient } from './enrollment.client';
     }),
   ],
   controllers: [MessagesController],
-  providers: [ChatGateway, MessagesService, EnrollmentClient],
+  providers: [ChatGateway, MessagesService, EnrollmentClient, ChatAccessService],
 })
 export class ChatModule {}

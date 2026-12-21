@@ -6,6 +6,7 @@ import { Question, QuestionDocument } from './question.schema';
 import { Answer, AnswerDocument } from './answer.schema';
 import { CreateQuestionDto } from './create-question.dto';
 import { CreateAnswerDto } from './create-answer.dto';
+import { LessonAccessClient } from './lesson-access.client';
 
 @Injectable()
 export class QaService {
@@ -14,11 +15,13 @@ export class QaService {
   constructor(
     @InjectModel(Question.name) private questionModel: Model<QuestionDocument>,
     @InjectModel(Answer.name) private answerModel: Model<AnswerDocument>,
+    private readonly lessonAccess: LessonAccessClient,
   ) {
     this.events.setMaxListeners(0);
   }
 
-  createQuestion(dto: CreateQuestionDto, userId: string) {
+  async createQuestion(dto: CreateQuestionDto, userId: string, authorization: string) {
+    await this.lessonAccess.assertCanAccess(dto.lessonId, authorization); // enrolled students and instructors only
     return this.questionModel.create({ ...dto, userId });
   }
 
@@ -39,8 +42,9 @@ export class QaService {
     return { deleted: true };
   }
 
-  async createAnswer(questionId: string, dto: CreateAnswerDto, userId: string) {
-    await this.findQuestion(questionId);
+  async createAnswer(questionId: string, dto: CreateAnswerDto, userId: string, authorization: string) {
+    const question = await this.findQuestion(questionId);
+    await this.lessonAccess.assertCanAccess(question.lessonId, authorization); // enrolled students and instructors only
     const answer = await this.answerModel.create({ questionId, userId, text: dto.text });
     this.events.emit(questionId, answer); // wakes up waiting (long polling) requests
     return answer;

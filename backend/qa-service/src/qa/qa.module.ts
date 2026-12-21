@@ -6,6 +6,7 @@ import { Question, QuestionSchema } from './question.schema';
 import { Answer, AnswerSchema } from './answer.schema';
 import { QaController } from './qa.controller';
 import { QaService } from './qa.service';
+import { LessonAccessClient } from './lesson-access.client';
 
 @Module({
   imports: [
@@ -19,6 +20,6 @@ import { QaService } from './qa.service';
     }),
   ],
   controllers: [QaController],
-  providers: [QaService],
+  providers: [QaService, LessonAccessClient],
 })
 export class QaModule {}

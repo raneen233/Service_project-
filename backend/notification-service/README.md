@@ -1,7 +1,7 @@
 # Notification Service (Member 6)
 
 Stores notifications and **pushes them to the browser in real time with Server-Sent Events (SSE)**.
-Port **3008**, database **`notification_db`**.
+Port **3012**, database **`notification_db`**.
 
 ## Real-time feature: SSE
 
@@ -19,9 +19,9 @@ Flow: another service `POST /notifications` (with `x-internal-key`) → `Notific
 Test it:
 ```bash
 node scripts/make-token.mjs student my-user-id          # prints a JWT
-curl -N "http://localhost:3008/notifications/stream?token=<JWT>"
+curl -N "http://localhost:3012/notifications/stream?token=<JWT>"
 # in another terminal:
-curl -X POST localhost:3008/notifications -H "x-internal-key: <INTERNAL_KEY>" -H "content-type: application/json" \
+curl -X POST localhost:3012/notifications -H "x-internal-key: <INTERNAL_KEY>" -H "content-type: application/json" \
   -d '{"userIds":["my-user-id"],"title":"Hello","message":"It works","type":"general"}'
 ```
 The first terminal prints the event immediately.

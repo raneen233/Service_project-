@@ -45,7 +45,7 @@ function setup(quiz: any = makeQuiz()) {
     find: jest.fn(),
     deleteMany: jest.fn(),
   };
-  return { service: new QuizService(quizModel, attemptModel), quizModel, attemptModel };
+  return { service: new QuizService(quizModel, attemptModel, { assertCourseExists: jest.fn(), assertEnrolled: jest.fn() } as any), quizModel, attemptModel };
 }
 
 describe('QuizService', () => {
