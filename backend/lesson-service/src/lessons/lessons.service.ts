@@ -26,6 +26,10 @@ export class LessonsService {
     return this.model.find(courseId ? { courseId } : {}).select('-content').sort({ order: 1 }).exec();
   }
 
+  outline() {
+    return this.model.find().select('courseId title order').sort({ courseId: 1, order: 1 }).exec();
+  }
+
   async findOneForUser(id: string, user: { userId: string; role: string }) {
     const lesson = await this.model.findById(id).exec();
     if (!lesson) throw new NotFoundException('Lesson not found');
