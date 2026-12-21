@@ -11,7 +11,10 @@ export class EnrollmentClient {
     const baseUrl = this.config.get<string>('ENROLLMENT_SERVICE_URL');
     if (!baseUrl) return false;
     try {
-      const res = await fetch(`${baseUrl}/enrollments/check?userId=${userId}&courseId=${courseId}`);
+      const res = await fetch(
+        `${baseUrl}/enrollments/check?userId=${encodeURIComponent(userId)}&courseId=${encodeURIComponent(courseId)}`,
+        { signal: AbortSignal.timeout(3000) },
+      );
       if (!res.ok) return false;
       const data = await res.json();
       return data.enrolled === true;

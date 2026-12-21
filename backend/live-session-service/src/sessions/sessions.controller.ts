@@ -5,6 +5,7 @@ import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './create-session.dto';
 import { UpdateSessionDto } from './update-session.dto';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
+import { OptionalJwtGuard } from '../common/optional-jwt.guard';
 import { RolesGuard } from '../common/roles.guard';
 import { Roles } from '../common/roles.decorator';
 import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
@@ -22,11 +23,18 @@ export class SessionsController {
     return this.sessionsService.create(dto, req.user.userId);
   }
 
+  // Public, but the meeting link is only included for instructors and enrolled students
   @Get()
-  findAll(@Query('courseId') courseId?: string) { return this.sessionsService.findAll(courseId); }
+  @UseGuards(OptionalJwtGuard)
+  findAll(@Query('courseId') courseId: string | undefined, @Req() req: any) {
+    return this.sessionsService.findAllForViewer(req.user, courseId);
+  }
 
   @Get(':id')
-  findOne(@Param('id', ParseObjectIdPipe) id: string) { return this.sessionsService.findOne(id); }
+  @UseGuards(OptionalJwtGuard)
+  findOne(@Param('id', ParseObjectIdPipe) id: string, @Req() req: any) {
+    return this.sessionsService.findOneForViewer(id, req.user);
+  }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)

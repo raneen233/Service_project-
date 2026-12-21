@@ -41,7 +41,7 @@ export class CoursesService {
     const enrollUrl = this.config.get<string>('ENROLLMENT_SERVICE_URL');
     const reviewUrl = this.config.get<string>('REVIEW_SERVICE_URL');
     const get = (url: string) =>
-      fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      fetch(url, { signal: AbortSignal.timeout(3000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
     const [enr, rev] = await Promise.all([
       get(`${enrollUrl}/enrollments/stats?courseId=${id}`), // { courseId, students }

@@ -19,7 +19,7 @@ export class QuizController {
 
   @Public() @Get()
   findAll(@Query() q: ListQuizzesQuery) {
-    return this.service.findAll(q.courseId, q.page, q.limit);
+    return this.service.findAll(q.courseId, q.page, q.limit, q.courseIds);
   }
 
   @Get('student/:studentId/attempts')

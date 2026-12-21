@@ -8,15 +8,21 @@ import Tabs from '@/components/quiz/Tabs';
 import { api, isTeacher } from '@/lib/quiz/api';
 import { useAuth } from '@/lib/quiz/auth';
 import { usePagedList } from '@/lib/quiz/usePagedList';
+import { courseTitle, useCourseScope } from '@/lib/quiz/useCourseScope';
 
 function AssignmentCatalog() {
   const { user } = useAuth();
+  const { scope, error: scopeError } = useCourseScope();
   const [course, setCourse] = useState('');
   const [search, setSearch] = useState('');
-  const { items, hasMore, error, updatedAt, courses, loadMore, reload } = usePagedList('assignment', '/assignments', course);
+  const { items, hasMore, error, updatedAt, loadMore, reload } =
+    usePagedList('assignment', '/assignments', course, 12, null, scope ? scope.allowed.join(',') : null);
   const [deleteError, setDeleteError] = useState('');
 
-  const shown = items.filter((a) => a.title.toLowerCase().includes(search.toLowerCase()));
+  // only assignments of real courses the user may see (students: their enrolled courses)
+  const shown = scope
+    ? items.filter((a) => scope.allowed.includes(a.courseId) && a.title.toLowerCase().includes(search.toLowerCase()))
+    : [];
 
   async function remove(id: string) {
     if (!confirm('Delete this assignment and all its submissions?')) return;
@@ -27,7 +33,7 @@ function AssignmentCatalog() {
   return (
     <>
       <Tabs active="assignments" />
-      {isTeacher(user) && <AssignmentForm onCreated={reload} />}
+      {isTeacher(user) && <AssignmentForm onCreated={reload} titles={scope?.titles ?? {}} />}
 
       <div className="page-head">
         <div>
@@ -41,13 +47,20 @@ function AssignmentCatalog() {
 
       <div className="chips">
         <button className={`chip ${course === '' ? 'active' : ''}`} onClick={() => setCourse('')}>All</button>
-        {courses.map((c) => (
-          <button key={c} className={`chip ${course === c ? 'active' : ''}`} onClick={() => setCourse(c)}>{c}</button>
+        {(scope?.allowed ?? []).map((c) => (
+          <button key={c} className={`chip ${course === c ? 'active' : ''}`} onClick={() => setCourse(c)}>{courseTitle(scope, c)}</button>
         ))}
       </div>
 
-      {(error || deleteError) && <p className="error">{error || deleteError}</p>}
-      {shown.length === 0 && <p className="muted">No assignments yet.</p>}
+      {(error || deleteError || scopeError) && <p className="error">{error || deleteError || scopeError}</p>}
+      {!scope && !scopeError && <p className="muted">Loading your courses…</p>}
+      {scope && shown.length === 0 && (
+        <p className="muted">
+          {scope.allowed.length === 0
+            ? <>No assignments: you are not enrolled in any course yet. <Link href="/popular-courses">Browse courses</Link></>
+            : 'No assignments yet for your courses.'}
+        </p>
+      )}
 
       <div className="grid3">
         {shown.map((a) => {
@@ -57,7 +70,7 @@ function AssignmentCatalog() {
               <Banner seed={a._id} />
               <div className="tile-body">
                 <div className="tile-meta">
-                  <span className="pill lav">Course {a.courseId}</span>
+                  <span className="pill lav">{courseTitle(scope, a.courseId)}</span>
                   <span className={`pill ${closed ? 'red' : 'green'}`}>{closed ? 'Closed' : 'Open'}</span>
                 </div>
                 <h3><Link href={`/assignments/${a._id}`}>{a.title}</Link></h3>

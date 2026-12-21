@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { LESSON_URL } from "@/lib/config";
 import TokenForm from "@/components/lesson/TokenForm";
 import QaBoard from "@/components/lesson/QaBoard";
+import CompleteButton from "@/components/lesson/CompleteButton";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             Watch the video
           </a>
         )}
+        <CompleteButton courseId={lesson.courseId} lessonId={lesson._id} />
       </article>
 
       <QaBoard lessonId={lesson._id} />

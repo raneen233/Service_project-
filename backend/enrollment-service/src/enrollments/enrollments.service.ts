@@ -40,12 +40,21 @@ export class EnrollmentsService {
     if (existing?.status === 'active') throw new ConflictException('Already enrolled in this course');
 
     const enrollment = await this.activate(userId, courseId, 'free');
-    await this.notificationClient.notify(userId, 'Enrollment confirmed', `You are now enrolled in course ${courseId}.`, 'course');
+    const name = (await this.courseClient.getCourse(courseId))?.title ?? `course ${courseId}`;
+    await this.notificationClient.notify(userId, 'Enrollment confirmed', `You are now enrolled in ${name}.`, 'course');
     return enrollment;
   }
 
-  findMine(userId: string) {
-    return this.enrollments.find({ userId }).sort({ createdAt: -1 }).exec();
+  /**
+   * The student's enrollments, each with its course details (name, category, price) asked
+   * from the Course service: one request per distinct course, all at the same time.
+   */
+  async findMine(userId: string) {
+    const list = await this.enrollments.find({ userId }).sort({ createdAt: -1 }).lean().exec();
+    const ids = [...new Set(list.map((e) => e.courseId))];
+    const details = await Promise.all(ids.map((id) => this.courseClient.getCourse(id)));
+    const byId = new Map(ids.map((id, i) => [id, details[i]]));
+    return list.map((e) => ({ ...e, course: byId.get(e.courseId) ?? null }));
   }
 
   findByCourse(courseId: string) {
@@ -111,10 +120,11 @@ export class EnrollmentsService {
       }
       const enrollment = await this.activate(event.userId, event.courseId, 'paid', event.paymentId);
       this.logger.log(`Student ${event.userId} enrolled in course ${event.courseId} (enrollment ${enrollment.id})`);
+      const name = (await this.courseClient.getCourse(event.courseId))?.title ?? `course ${event.courseId}`;
       await this.notificationClient.notify(
         event.userId,
         'Payment confirmed',
-        `Payment confirmed. You are enrolled in course ${event.courseId}.`,
+        `Payment confirmed. You are enrolled in ${name}.`,
         'payment',
       );
       return { received: true, duplicate: false, enrolled: true, enrollmentId: enrollment.id };

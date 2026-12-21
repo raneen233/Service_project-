@@ -4,6 +4,7 @@ import { Assignment, AssignmentSchema } from './schemas/assignment.schema';
 import { Submission, SubmissionSchema } from './schemas/submission.schema';
 import { AssignmentController } from './assignment.controller';
 import { AssignmentService } from './assignment.service';
+import { CourseAccessClient } from './course-access.client';
 
 @Module({
   imports: [MongooseModule.forFeature([
@@ -11,6 +12,6 @@ import { AssignmentService } from './assignment.service';
     { name: Submission.name, schema: SubmissionSchema },
   ])],
   controllers: [AssignmentController],
-  providers: [AssignmentService],
+  providers: [AssignmentService, CourseAccessClient],
 })
 export class AssignmentModule {}

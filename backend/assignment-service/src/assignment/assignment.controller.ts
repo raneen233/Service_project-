@@ -17,7 +17,7 @@ export class AssignmentController {
 
   @Public() @Get()
   findAll(@Query() q: ListAssignmentsQuery) {
-    return this.service.findAll(q.courseId, q.page, q.limit);
+    return this.service.findAll(q.courseId, q.page, q.limit, q.courseIds);
   }
 
   @Get('student/:studentId/submissions')

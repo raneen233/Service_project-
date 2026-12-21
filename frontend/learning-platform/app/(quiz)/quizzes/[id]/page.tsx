@@ -6,12 +6,14 @@ import RequireLogin from '@/components/quiz/RequireLogin';
 import TakeQuiz from '@/components/quiz/TakeQuiz';
 import { api, isTeacher } from '@/lib/quiz/api';
 import { useAuth } from '@/lib/quiz/auth';
+import { courseTitle, useCourseScope } from '@/lib/quiz/useCourseScope';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 function QuizDetail() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const { scope } = useCourseScope();
   const [quiz, setQuiz] = useState<any>(null);
   const [attempt, setAttempt] = useState<any>(null);    // student: own attempt
   const [attempts, setAttempts] = useState<any[]>([]);   // instructor: all attempts
@@ -65,7 +67,7 @@ function QuizDetail() {
         {teacher && (
           <>
             <div className="card">
-              <span className="pill">Course {quiz.courseId}</span>
+              <span className="pill">{courseTitle(scope, quiz.courseId)}</span>
               <h2 style={{ margin: '12px 0 4px' }}>{quiz.title}</h2>
               <p className="muted">{quiz.questions.length} questions{quiz.durationMinutes ? ` · ${quiz.durationMinutes} min` : ' · no time limit'}</p>
               {quiz.questions.map((q: any, qi: number) => (

@@ -15,6 +15,8 @@ const env = readFileSync(`${__dirname}/../.env`, 'utf8');
 const read = (key: string) => env.match(new RegExp(`^${key}=(.*)$`, 'm'))![1].trim();
 process.env.MONGO_URI = read('MONGO_URI').replace('/enrollment_db?', '/enrollment_test_db?');
 process.env.TEST_COURSE_PRICE = '499';
+// Tests must not depend on the Course service running: use TEST_COURSE_PRICE instead
+process.env.COURSE_SERVICE_URL = '';
 const WEBHOOK_SECRET = read('WEBHOOK_SECRET');
 const JWT_SECRET = read('JWT_SECRET');
 process.env.INTERNAL_KEY = 'test-internal-key';

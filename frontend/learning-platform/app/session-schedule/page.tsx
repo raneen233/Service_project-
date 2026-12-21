@@ -35,6 +35,16 @@ export default async function SessionSchedule() {
       <h1 className="mt-4 font-heading text-4xl font-bold">Upcoming live sessions</h1>
       <p className="mt-2 text-muted">Last updated {updated}</p>
 
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-5">
+        <div>
+          <h2 className="font-heading text-xl font-semibold">Course chat</h2>
+          <p className="text-muted">Every course has a chat room that is always open for its students.</p>
+        </div>
+        <Link href="/chat-room" className="rounded-xl bg-teal px-5 py-3 font-semibold text-white hover:bg-teal-dark">
+          Open chat room
+        </Link>
+      </div>
+
       {sessions === null && (
         <div className="mt-8 rounded-3xl border border-line bg-white p-6 text-muted">
           The live session service is not reachable. Start it on port 3010 and refresh.

@@ -25,6 +25,7 @@ export class GradeSubmissionDto {
 
 export class ListAssignmentsQuery {
   @IsOptional() @IsString() courseId?: string;
+  @IsOptional() @IsString() courseIds?: string;   // comma-separated
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
 }

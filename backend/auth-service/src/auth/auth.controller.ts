@@ -1,8 +1,11 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './auth.dto';
+import { JwtAuthGuard } from '../common/jwt-auth.guard';
+import { LoggingInterceptor } from '../common/logging.interceptor';
 
 @Controller('auth')
+@UseInterceptors(LoggingInterceptor)
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
@@ -15,5 +18,12 @@ export class AuthController {
   @HttpCode(200)
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  /** The signed-in user, read from the database. Needs a valid login token. */
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  me(@Req() req: { user: { userId: string } }) {
+    return this.auth.me(req.user.userId);
   }
 }

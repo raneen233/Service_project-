@@ -18,12 +18,14 @@ export class CourseClient {
     if (!baseUrl) return Number(this.config.get<string>('TEST_COURSE_PRICE') ?? 0); // temporary until the Course service is ready
     let res: Response;
     try {
-      res = await fetch(`${baseUrl}/courses/${encodeURIComponent(courseId)}`);
+      // Time limit: if the Course service hangs, fail after 3 s instead of hanging this request too
+      res = await fetch(`${baseUrl}/courses/${encodeURIComponent(courseId)}`, { signal: AbortSignal.timeout(3000) });
     } catch {
       this.logger.error('Course service unreachable');
       throw new ServiceUnavailableException('Course service unreachable');
     }
-    if (res.status === 404) throw new NotFoundException('Course not found');
+    // 400 = not a valid course id for the Course service, 404 = no such course
+    if (res.status === 404 || res.status === 400) throw new NotFoundException('Course not found');
     if (!res.ok) throw new ServiceUnavailableException('Course service error');
     const course = await res.json();
     return Number(course.price ?? 0);

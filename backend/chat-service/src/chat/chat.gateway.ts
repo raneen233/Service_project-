@@ -6,7 +6,7 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { MessagesService } from './messages.service';
-import { EnrollmentClient } from './enrollment.client';
+import { ChatAccessService } from './chat-access.service';
 import { JoinRoomDto } from './join-room.dto';
 import { SendMessageDto } from './send-message.dto';
 
@@ -18,7 +18,7 @@ export class ChatGateway implements OnGatewayConnection {
   constructor(
     private readonly jwtService: JwtService,
     private readonly messagesService: MessagesService,
-    private readonly enrollmentClient: EnrollmentClient,
+    private readonly access: ChatAccessService,
   ) {}
 
   async handleConnection(client: Socket) {
@@ -35,8 +35,10 @@ export class ChatGateway implements OnGatewayConnection {
 
   @SubscribeMessage('joinRoom')
   async joinRoom(@ConnectedSocket() client: Socket, @MessageBody() dto: JoinRoomDto) {
-    const enrolled = await this.enrollmentClient.isEnrolled(client.data.user.userId, dto.courseId);
-    if (!enrolled) throw new WsException('Not enrolled in this course');
+    // students must be enrolled in the course; instructors and admins may join every room
+    if (!(await this.access.canAccess(client.data.user, dto.courseId))) {
+      throw new WsException('Not enrolled in this course');
+    }
     await client.join(dto.courseId);
     return { joined: dto.courseId };
   }

@@ -1,7 +1,7 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { HydratedDocument, Model } from 'mongoose';
+import { HydratedDocument, isValidObjectId, Model } from 'mongoose';
 import { randomBytes, scrypt, timingSafeEqual } from 'crypto';
 import { promisify } from 'util';
 import { User } from './user.schema';
@@ -46,6 +46,12 @@ export class AuthService {
       throw new UnauthorizedException('Wrong email or password');
     }
     return this.issueToken(user);
+  }
+
+  async me(userId: string) {
+    const user = isValidObjectId(userId) ? await this.users.findById(userId).exec() : null;
+    if (!user) throw new NotFoundException('User not found');
+    return { id: String(user._id), name: user.name, email: user.email, role: user.role };
   }
 
   private async issueToken(user: HydratedDocument<User>) {

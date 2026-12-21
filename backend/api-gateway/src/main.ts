@@ -21,6 +21,13 @@ async function bootstrap() {
 
   app.use('/health', (_req: Request, res: Response) => res.json({ status: 'ok' }));
 
+  // Service-to-service routes are not for browsers: other services call them directly on
+  // the service's own port. Through the gateway anyone could look up who is enrolled where,
+  // or post fake payment webhooks.
+  app.use(['/api/enrollments/check', '/api/enrollments/webhooks'], (_req: Request, res: Response) =>
+    res.status(404).json({ message: 'Not found', statusCode: 404 }),
+  );
+
   const proxy = (pathFilter: string | ((path: string) => boolean), target: string, ws = false) =>
     createProxyMiddleware({
       target,

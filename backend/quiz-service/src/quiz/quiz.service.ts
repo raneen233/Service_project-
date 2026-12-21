@@ -9,6 +9,7 @@ import { AuthUser } from '../common/auth';
 import { CreateQuizDto, QuestionDto, SubmitQuizDto, UpdateQuizDto } from './dto/quiz.dto';
 import { Attempt, AttemptDocument } from './schemas/attempt.schema';
 import { Quiz, QuizDocument } from './schemas/quiz.schema';
+import { CourseAccessClient } from './course-access.client';
 
 export const POINTS_PER_CORRECT = 100;   // the leaderboard shows points, attempts keep the correct count
 export const GRACE_MS = 10_000;          // allowance for network delay after the deadline
@@ -24,15 +25,18 @@ export class QuizService {
   constructor(
     @InjectModel(Quiz.name) private quizModel: Model<QuizDocument>,
     @InjectModel(Attempt.name) private attemptModel: Model<AttemptDocument>,
+    private readonly courses: CourseAccessClient,
   ) {}
 
   // ---------- instructor ----------
   async create(dto: CreateQuizDto, user: AuthUser) {
     this.validateQuestions(dto.questions);
+    await this.courses.assertCourseExists(dto.courseId);
     return this.quizModel.create({ ...dto, createdBy: user.id });
   }
 
   async update(id: string, dto: UpdateQuizDto) {
+    if (dto.courseId) await this.courses.assertCourseExists(dto.courseId);
     if (dto.questions) {
       this.validateQuestions(dto.questions);
       const used = await this.attemptModel.exists({ quizId: id });
@@ -58,8 +62,10 @@ export class QuizService {
   }
 
   // ---------- everyone ----------
-  async findAll(courseId?: string, page = 1, limit = 20) {
-    const filterBy = courseId ? { courseId } : {};
+  // courseIds: comma-separated list, used by the website to show only the courses a student is enrolled in
+  async findAll(courseId?: string, page = 1, limit = 20, courseIds?: string) {
+    const filterBy = courseId ? { courseId }
+      : courseIds !== undefined ? { courseId: { $in: courseIds.split(',').filter(Boolean) } } : {};
     const quizzes = await this.quizModel
       .find(filterBy).sort({ createdAt: -1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean();
     // never send the questions in the list, only how many there are
@@ -103,6 +109,8 @@ export class QuizService {
   // 1) start: creates the attempt (and the deadline). Calling it again resumes the same attempt.
   async start(id: string, user: AuthUser) {
     const quiz = await this.getOrFail(id);
+    // only students enrolled in the quiz's course may take it (answer/submit need this attempt)
+    await this.courses.assertEnrolled(user.id, quiz.courseId);
     await this.finalizeExpired({ quizId: id, studentId: user.id });
 
     let attempt = await this.attemptModel.findOne({ quizId: id, studentId: user.id });

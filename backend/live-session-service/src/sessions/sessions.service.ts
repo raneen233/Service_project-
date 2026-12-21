@@ -4,10 +4,46 @@ import { Model } from 'mongoose';
 import { Session, SessionDocument } from './session.schema';
 import { CreateSessionDto } from './create-session.dto';
 import { UpdateSessionDto } from './update-session.dto';
+import { EnrollmentClient } from './enrollment.client';
+
+export type Viewer = { userId: string; role: string } | undefined;
 
 @Injectable()
 export class SessionsService {
-  constructor(@InjectModel(Session.name) private model: Model<SessionDocument>) {}
+  constructor(
+    @InjectModel(Session.name) private model: Model<SessionDocument>,
+    private readonly enrollmentClient: EnrollmentClient,
+  ) {}
+
+  /**
+   * The meeting link is only for instructors/admins and students enrolled in the course
+   * (checked with the Enrollment service). Everyone else sees the session without the link.
+   */
+  private async present(sessions: SessionDocument[], viewer: Viewer) {
+    const staff = viewer?.role === 'instructor' || viewer?.role === 'admin';
+    const enrolled = new Map<string, Promise<boolean>>(); // one check per course
+    return Promise.all(
+      sessions.map(async (doc) => {
+        const s = doc.toObject();
+        let allowed = staff;
+        if (!allowed && viewer?.role === 'student') {
+          if (!enrolled.has(s.courseId)) enrolled.set(s.courseId, this.enrollmentClient.isEnrolled(viewer.userId, s.courseId));
+          allowed = await enrolled.get(s.courseId)!;
+        }
+        if (allowed) return { ...s, locked: false };
+        const { meetingUrl: _hidden, ...rest } = s;
+        return { ...rest, locked: true };
+      }),
+    );
+  }
+
+  async findAllForViewer(viewer: Viewer, courseId?: string) {
+    return this.present(await this.findAll(courseId), viewer);
+  }
+
+  async findOneForViewer(id: string, viewer: Viewer) {
+    return (await this.present([await this.findOne(id)], viewer))[0];
+  }
 
   create(dto: CreateSessionDto, instructorId: string) {
     return this.model.create({ ...dto, instructorId });

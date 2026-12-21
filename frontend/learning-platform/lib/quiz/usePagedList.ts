@@ -13,6 +13,7 @@ export function usePagedList(
   courseId: string,
   limit = 12,
   initial: any[] | null = null,   // first page already rendered on the server (ISR)
+  allowedKey: string | null = null, // comma-separated course ids the user may see (null = still loading)
 ) {
   const { user } = useAuth();
   const [items, setItems] = useState<any[]>(initial ?? []);
@@ -25,13 +26,17 @@ export function usePagedList(
   const pages = useRef(1);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user || allowedKey === null) return;
+    if (!courseId && allowedKey === '') {   // not enrolled in any course: nothing to load
+      setItems([]); setHasMore(false); setUpdatedAt(new Date()); setError(''); return;
+    }
     try {
       let all: any[] = [];
       let last: any[] = [];
       for (let p = 1; p <= pages.current; p++) {
         const q = new URLSearchParams({ page: String(p), limit: String(limit) });
         if (courseId) q.set('courseId', courseId);
+        else q.set('courseIds', allowedKey);
         last = await api(service, `${path}?${q.toString()}`, user);
         all = all.concat(last);
         if (last.length < limit) break;
@@ -42,7 +47,7 @@ export function usePagedList(
       setCourses((prev) => Array.from(new Set([...prev, ...all.map((i) => i.courseId)])).sort());
       setError('');
     } catch (e: any) { setError(e.message); }
-  }, [user, service, path, courseId, limit]);
+  }, [user, service, path, courseId, limit, allowedKey]);
 
   useEffect(() => {
     pages.current = 1;

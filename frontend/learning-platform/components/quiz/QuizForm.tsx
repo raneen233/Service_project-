@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/quiz/auth';
 
 const emptyQuestion = () => ({ text: '', options: ['', '', '', ''], correctIndex: 0 });
 
-export default function QuizForm({ onCreated }: { onCreated: () => void }) {
+export default function QuizForm({ onCreated, titles }: { onCreated: () => void; titles: Record<string, string> }) {
   const { user } = useAuth();
   const [courseId, setCourseId] = useState('');
   const [title, setTitle] = useState('');
@@ -38,7 +38,10 @@ export default function QuizForm({ onCreated }: { onCreated: () => void }) {
     <form className="card" onSubmit={submit} style={{ marginBottom: 24 }}>
       <h3>New quiz</h3>
       <div className="row">
-        <input placeholder="Course ID" value={courseId} onChange={(e) => setCourseId(e.target.value)} required />
+        <select value={courseId} onChange={(e) => setCourseId(e.target.value)} required>
+          <option value="">Choose a course</option>
+          {Object.entries(titles).map(([id, t]) => <option key={id} value={id}>{t}</option>)}
+        </select>
         <input placeholder="Quiz title" value={title} onChange={(e) => setTitle(e.target.value)} required />
         <input type="number" min={1} placeholder="Time limit (minutes, optional)" value={duration} onChange={(e) => setDuration(e.target.value)} />
       </div>
