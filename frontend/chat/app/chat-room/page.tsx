@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { io, Socket } from "socket.io-client";
+
+type Msg = { _id: string; courseId: string; userId: string; text: string; createdAt: string };
+type Status = "idle" | "connecting" | "connected";
+
+const CHAT_URL = process.env.NEXT_PUBLIC_CHAT_URL ?? "http://localhost:3009";
+
+function userIdFromToken(token: string): string | null {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(payload)).userId ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export default function ChatRoom() {
+  const [token, setToken] = useState("");
+  const [courseId, setCourseId] = useState("c1");
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
+  const [me, setMe] = useState<string | null>(null);
+  const socketRef = useRef<Socket | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("chat-token");
+      if (saved) setToken(saved);
+    } catch {}
+    return () => {
+      socketRef.current?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  async function connect(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    const cleanToken = token.trim();
+    const userId = userIdFromToken(cleanToken);
+    if (!userId) return setError("That token is not a valid JWT with a userId.");
+    setStatus("connecting");
+
+    try {
+      const res = await fetch(
+        `${CHAT_URL}/messages?courseId=${encodeURIComponent(courseId)}&limit=50`,
+        { headers: { Authorization: `Bearer ${cleanToken}` } },
+      );
+      if (!res.ok) {
+        setStatus("idle");
+        return setError(`Could not load history (status ${res.status}).`);
+      }
+      const history: Msg[] = await res.json();
+      setMessages(
+        history.sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt)),
+      );
+    } catch {
+      setStatus("idle");
+      return setError("Chat service is unreachable. Is it running on port 3009?");
+    }
+
+    try {
+      sessionStorage.setItem("chat-token", cleanToken);
+    } catch {}
+    setMe(userId);
+
+    const socket = io(CHAT_URL, { auth: { token: cleanToken } });
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      socket.emit("joinRoom", { courseId }, () => setStatus("connected"));
+    });
+    socket.on("newMessage", (m: Msg) => {
+      setMessages((prev) => (prev.some((x) => x._id === m._id) ? prev : [...prev, m]));
+    });
+    socket.on("exception", (d: { message?: string }) => {
+      setError(d?.message ?? "Something went wrong.");
+      setStatus("idle");
+      socket.disconnect();
+    });
+    socket.on("error", (d: { message?: string }) => {
+      setError(d?.message ?? "Unauthorized");
+      setStatus("idle");
+    });
+    socket.on("connect_error", () => {
+      setError("Cannot reach the chat service.");
+      setStatus("idle");
+    });
+    socket.on("disconnect", () => setStatus("idle"));
+  }
+
+  function send(e: React.FormEvent) {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t || status !== "connected") return;
+    socketRef.current?.emit("sendMessage", { courseId, text: t });
+    setText("");
+  }
+
+  function leave() {
+    socketRef.current?.disconnect();
+    setMessages([]);
+    setStatus("idle");
+  }
+
+  if (status !== "connected") {
+    return (
+      <main className="fixed inset-x-0 bottom-0 top-16 flex items-center justify-center bg-paper px-6">
+        <form onSubmit={connect} className="w-full max-w-md rounded-3xl border border-line bg-white p-8">
+          <span className="inline-block rounded-full bg-coral-soft px-3 py-1 text-sm font-semibold text-[#8A2D0B]">
+            Live, over WebSockets
+          </span>
+          <h1 className="mt-4 font-heading text-3xl font-bold">Join the chat room</h1>
+          <p className="mt-2 text-muted">Paste your access token and pick the course room.</p>
+
+          <label className="mt-6 block text-sm font-semibold" htmlFor="course">Course ID</label>
+          <input
+            id="course"
+            value={courseId}
+            onChange={(e) => setCourseId(e.target.value)}
+            className="mt-1 h-12 w-full rounded-xl border border-[#8A8576] px-4"
+          />
+
+          <label className="mt-4 block text-sm font-semibold" htmlFor="token">Access token</label>
+          <input
+            id="token"
+            type="password"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            className="mt-1 h-12 w-full rounded-xl border border-[#8A8576] px-4"
+          />
+
+          {error && <p role="alert" className="mt-4 text-sm font-medium text-coral">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={status === "connecting" || !token || !courseId}
+            className="mt-6 h-12 w-full rounded-xl bg-teal font-semibold text-white hover:bg-teal-dark disabled:opacity-50"
+          >
+            {status === "connecting" ? "Connecting…" : "Join room"}
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <main className="fixed inset-x-0 bottom-0 top-16 flex flex-col bg-paper">
+      <div className="flex h-16 flex-none items-center gap-3 border-b border-line bg-white px-6">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-heading text-xl font-semibold">Course room {courseId}</h1>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-coral-soft px-3 py-1 text-sm font-semibold text-[#8A2D0B]">
+          <span className="h-2 w-2 rounded-full bg-coral" /> Live
+        </span>
+        <button onClick={leave} className="h-10 rounded-xl border border-ink px-4 font-semibold hover:bg-paper">
+          Leave
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-6 py-6">
+        <div className="mx-auto flex max-w-3xl flex-col gap-3">
+          {messages.length === 0 && (
+            <p className="py-10 text-center text-muted">No messages yet. Say hello!</p>
+          )}
+          {messages.map((m) => {
+            const mine = m.userId === me;
+            return (
+              <div key={m._id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                <div
+                  className={`max-w-[75%] rounded-2xl px-4 py-3 ${
+                    mine ? "bg-teal text-white" : "border border-line bg-white"
+                  }`}
+                >
+                  {!mine && <div className="text-xs font-semibold text-teal-dark">{m.userId}</div>}
+                  <div className="whitespace-pre-wrap break-words">{m.text}</div>
+                  <div className={`mt-1 text-xs ${mine ? "text-white/80" : "text-muted"}`}>
+                    {new Date(m.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <div ref={bottomRef} />
+        </div>
+      </div>
+
+      <form onSubmit={send} className="flex-none border-t border-line bg-white px-6 py-4">
+        <div className="mx-auto flex max-w-3xl gap-3">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Write a message"
+            aria-label="Message"
+            className="h-12 flex-1 rounded-xl border border-[#8A8576] px-4"
+          />
+          <button type="submit" className="h-12 rounded-xl bg-teal px-6 font-semibold text-white hover:bg-teal-dark">
+            Send
+          </button>
+        </div>
+      </form>
+    </main>
+  );
+}
