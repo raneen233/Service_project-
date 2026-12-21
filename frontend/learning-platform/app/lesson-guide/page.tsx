@@ -24,6 +24,7 @@ export default function LessonGuide() {
           </li>
         ))}
       </ol>
+      <a href="/lesson-outline" className="mt-6 inline-block font-semibold text-teal-dark">See the lesson outline</a>
     </main>
   );
 }

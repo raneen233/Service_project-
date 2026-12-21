@@ -9,7 +9,7 @@ import { useNotifications } from "./NotificationsProvider";
 
 const links = [
   { href: "/", label: "Courses", match: ["/courses", "/popular-courses", "/how-courses-work"] },
-  { href: "/lessons", label: "Lessons", match: ["/lessons", "/lesson-guide"] },
+  { href: "/lessons", label: "Lessons", match: ["/lessons", "/lesson-guide", "/lesson-outline"] },
   { href: "/quizzes", label: "Quizzes", match: ["/quizzes", "/assignments", "/quiz-guide"] },
   { href: "/session-schedule", label: "Live and chat", match: ["/session-schedule", "/sessions", "/chat-room", "/chat-guidelines"] },
   { href: "/my-enrollments", label: "My enrollments", match: ["/my-enrollments", "/checkout", "/payments", "/payment-help"] },

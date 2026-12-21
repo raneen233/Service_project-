@@ -1,3 +1,4 @@
+import { OutlineController } from './outline.controller';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -16,7 +17,7 @@ import { ProgressClient } from './progress.client';
       useFactory: (config: ConfigService) => ({ secret: config.get<string>('JWT_SECRET') }),
     }),
   ],
-  controllers: [LessonsController],
+  controllers: [OutlineController, LessonsController],
   providers: [LessonsService, EnrollmentClient, ProgressClient],
 })
 export class LessonsModule {}
