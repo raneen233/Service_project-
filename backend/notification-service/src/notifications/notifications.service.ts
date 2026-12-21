@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, isValidObjectId } from 'mongoose';
 import { Observable, concat, defer, from, map, mergeMap } from 'rxjs';
 import { NotificationStreamService, SseMessage } from './notification-stream.service';
+import { NotificationWatcherService } from './notification-watcher.service';
 import { ListNotificationsDto, SendNotificationDto } from './dto/notification.dto';
 import { Notification, NotificationDocument } from './schemas/notification.schema';
 
@@ -11,6 +12,7 @@ export class NotificationsService {
   constructor(
     @InjectModel(Notification.name) private model: Model<NotificationDocument>,
     private readonly streams: NotificationStreamService,
+    private readonly watcher: NotificationWatcherService,
   ) {}
 
   async send(dto: SendNotificationDto) {
@@ -35,6 +37,7 @@ export class NotificationsService {
    * the notifications missed since Last-Event-ID, then live events as they happen.
    */
   stream(userId: string, lastEventId?: string): Observable<SseMessage> {
+    this.watcher.start(); // also hear about notifications saved by other copies of this service
     const start = defer(async (): Promise<SseMessage[]> => {
       const out: SseMessage[] = [{ type: 'ready', data: { unreadCount: await this.unreadCount(userId) } }];
       if (lastEventId && isValidObjectId(lastEventId)) {
