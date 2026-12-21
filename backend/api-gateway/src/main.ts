@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import type { NextFunction, Request, Response } from 'express';
-import { AppModule } from './app.module';
+import { AppModule } from './app.module.js';
 
 const url = (name: string, fallback: string) => process.env[name] ?? fallback;
 

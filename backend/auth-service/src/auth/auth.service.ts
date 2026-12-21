@@ -4,8 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import { HydratedDocument, isValidObjectId, Model } from 'mongoose';
 import { randomBytes, scrypt, timingSafeEqual } from 'crypto';
 import { promisify } from 'util';
-import { User } from './user.schema';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { User } from './user.schema.js';
+import { LoginDto, RegisterDto } from './auth.dto.js';
 
 const scryptAsync = promisify(scrypt) as (pw: string, salt: string, len: number) => Promise<Buffer>;
 

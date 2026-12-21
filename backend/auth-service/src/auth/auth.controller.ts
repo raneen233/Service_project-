@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto } from './auth.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { AuthService } from './auth.service.js';
+import { LoginDto, RegisterDto } from './auth.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('auth')
 @UseInterceptors(LoggingInterceptor)
