@@ -2,7 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Lesson, LessonDocument } from './lesson.schema';
+import { Lesson, LessonDocument } from './lesson.schema.js';
 
 /**
  * Tells the Progress service (teammate's service, port 3011) which lessons each course has,

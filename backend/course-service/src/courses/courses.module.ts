@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Course, CourseSchema } from './course.schema';
-import { CoursesController } from './courses.controller';
-import { CoursesService } from './courses.service';
+import { Course, CourseSchema } from './course.schema.js';
+import { CoursesController } from './courses.controller.js';
+import { CoursesService } from './courses.service.js';
 
 @Module({
   imports: [

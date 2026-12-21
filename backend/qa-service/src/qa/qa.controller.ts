@@ -1,15 +1,15 @@
 import {
   Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards, UseInterceptors,
 } from '@nestjs/common';
-import { QaService } from './qa.service';
-import { CreateQuestionDto } from './create-question.dto';
-import { CreateAnswerDto } from './create-answer.dto';
-import { WaitAnswersDto } from './wait-answers.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { QaService } from './qa.service.js';
+import { CreateQuestionDto } from './create-question.dto.js';
+import { CreateAnswerDto } from './create-answer.dto.js';
+import { WaitAnswersDto } from './wait-answers.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { Roles } from '../common/roles.decorator.js';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('questions')
 @UseInterceptors(LoggingInterceptor)

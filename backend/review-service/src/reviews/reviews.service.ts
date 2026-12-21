@@ -3,10 +3,10 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Review, ReviewDocument } from './review.schema';
-import { CreateReviewDto } from './create-review.dto';
-import { UpdateReviewDto } from './update-review.dto';
-import { EnrollmentClient } from './enrollment.client';
+import { Review, ReviewDocument } from './review.schema.js';
+import { CreateReviewDto } from './create-review.dto.js';
+import { UpdateReviewDto } from './update-review.dto.js';
+import { EnrollmentClient } from './enrollment.client.js';
 
 @Injectable()
 export class ReviewsService {

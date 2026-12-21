@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Question, QuestionSchema } from './question.schema';
-import { Answer, AnswerSchema } from './answer.schema';
-import { QaController } from './qa.controller';
-import { QaService } from './qa.service';
-import { LessonAccessClient } from './lesson-access.client';
+import { Question, QuestionSchema } from './question.schema.js';
+import { Answer, AnswerSchema } from './answer.schema.js';
+import { QaController } from './qa.controller.js';
+import { QaService } from './qa.service.js';
+import { LessonAccessClient } from './lesson-access.client.js';
 
 @Module({
   imports: [

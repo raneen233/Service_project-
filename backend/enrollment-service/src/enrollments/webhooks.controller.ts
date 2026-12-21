@@ -1,8 +1,8 @@
 import { Body, Controller, HttpCode, Post, UseGuards, UseInterceptors } from '@nestjs/common';
-import { EnrollmentsService } from './enrollments.service';
-import { PaymentWebhookDto } from './payment-webhook.dto';
-import { WebhookSignatureGuard } from '../common/webhook-signature.guard';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { EnrollmentsService } from './enrollments.service.js';
+import { PaymentWebhookDto } from './payment-webhook.dto.js';
+import { WebhookSignatureGuard } from '../common/webhook-signature.guard.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 /**
  * REAL-TIME FEATURE (webhooks): the Payment service calls this endpoint the moment

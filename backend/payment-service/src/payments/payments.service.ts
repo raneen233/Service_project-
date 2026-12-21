@@ -5,9 +5,9 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { randomUUID } from 'crypto';
 import { Model } from 'mongoose';
-import { Payment, PaymentDocument } from './payment.schema';
-import { CourseClient } from './course.client';
-import { WebhookSender } from './webhook.sender';
+import { Payment, PaymentDocument } from './payment.schema.js';
+import { CourseClient } from './course.client.js';
+import { WebhookSender } from './webhook.sender.js';
 
 @Injectable()
 export class PaymentsService {

@@ -3,11 +3,11 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Enrollment, EnrollmentDocument } from './enrollment.schema';
-import { ProcessedEvent, ProcessedEventDocument } from './processed-event.schema';
-import { PaymentWebhookDto } from './payment-webhook.dto';
-import { CourseClient } from './course.client';
-import { NotificationClient } from './notification.client';
+import { Enrollment, EnrollmentDocument } from './enrollment.schema.js';
+import { ProcessedEvent, ProcessedEventDocument } from './processed-event.schema.js';
+import { PaymentWebhookDto } from './payment-webhook.dto.js';
+import { CourseClient } from './course.client.js';
+import { NotificationClient } from './notification.client.js';
 
 const DUPLICATE_KEY = 11000; // MongoDB error code when a unique index is violated
 

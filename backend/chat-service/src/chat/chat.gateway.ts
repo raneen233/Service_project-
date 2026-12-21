@@ -5,10 +5,10 @@ import {
   WebSocketGateway, WebSocketServer, WsException,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { MessagesService } from './messages.service';
-import { ChatAccessService } from './chat-access.service';
-import { JoinRoomDto } from './join-room.dto';
-import { SendMessageDto } from './send-message.dto';
+import { MessagesService } from './messages.service.js';
+import { ChatAccessService } from './chat-access.service.js';
+import { JoinRoomDto } from './join-room.dto.js';
+import { SendMessageDto } from './send-message.dto.js';
 
 @WebSocketGateway({ cors: { origin: '*' } })
 @UsePipes(new ValidationPipe({ exceptionFactory: (errors) => new WsException(errors) }))

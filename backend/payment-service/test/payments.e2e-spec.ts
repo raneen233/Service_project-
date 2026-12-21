@@ -8,10 +8,10 @@ import { createServer, IncomingMessage, Server } from 'http';
 import { AddressInfo } from 'net';
 import { readFileSync } from 'fs';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
+import { AppModule } from '../src/app.module.js';
 
 // The tests use a separate database (payment_test_db) that is deleted at the end
-const env = readFileSync(`${__dirname}/../.env`, 'utf8');
+const env = readFileSync(`${import.meta.dirname}/../.env`, 'utf8');
 const read = (key: string) => env.match(new RegExp(`^${key}=(.*)$`, 'm'))![1].trim();
 process.env.MONGO_URI = read('MONGO_URI').replace('/payment_db?', '/payment_test_db?');
 process.env.TEST_COURSE_PRICE = '499';

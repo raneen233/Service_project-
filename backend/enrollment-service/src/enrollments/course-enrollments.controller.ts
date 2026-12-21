@@ -1,9 +1,9 @@
 import { Controller, Get, Param, UseGuards, UseInterceptors } from '@nestjs/common';
-import { EnrollmentsService } from './enrollments.service';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { EnrollmentsService } from './enrollments.service.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { Roles } from '../common/roles.decorator.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 /** Instructor view: the students enrolled in a course. */
 @Controller('courses')

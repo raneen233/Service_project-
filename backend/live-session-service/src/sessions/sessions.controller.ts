@@ -1,15 +1,15 @@
 import {
   Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors,
 } from '@nestjs/common';
-import { SessionsService } from './sessions.service';
-import { CreateSessionDto } from './create-session.dto';
-import { UpdateSessionDto } from './update-session.dto';
-import { JwtAuthGuard } from '../common/jwt-auth.guard';
-import { OptionalJwtGuard } from '../common/optional-jwt.guard';
-import { RolesGuard } from '../common/roles.guard';
-import { Roles } from '../common/roles.decorator';
-import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
-import { LoggingInterceptor } from '../common/logging.interceptor';
+import { SessionsService } from './sessions.service.js';
+import { CreateSessionDto } from './create-session.dto.js';
+import { UpdateSessionDto } from './update-session.dto.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { OptionalJwtGuard } from '../common/optional-jwt.guard.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { Roles } from '../common/roles.decorator.js';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe.js';
+import { LoggingInterceptor } from '../common/logging.interceptor.js';
 
 @Controller('sessions')
 @UseInterceptors(LoggingInterceptor)
